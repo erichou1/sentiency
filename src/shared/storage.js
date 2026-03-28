@@ -35,7 +35,8 @@ export const storage = {
     if (threatLog.length > MAX_THREAT_LOG) {
       threatLog.length = MAX_THREAT_LOG;
     }
-    await chrome.storage.local.set({ threatLog });
+    // latestThreat is a write-once key the sidepanel watches via storage.onChanged
+    await chrome.storage.local.set({ threatLog, latestThreat: threat });
   },
 
   async getThreats() {
