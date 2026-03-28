@@ -381,34 +381,29 @@ function AnalyzeInput({ onThreat }) {
 
   return (
     <div style={{ background:T.surface, borderRadius:16, border:`1px solid ${T.border}`, overflow:'hidden' }}>
-      {/* Context strip */}
-      <div style={{ padding:'10px 14px 0', display:'flex', alignItems:'center', gap:8 }}>
-        <ClipboardIcon size={14}/>
-        <span style={{ fontSize:12, color:T.sub }}>Paste or type text to analyze</span>
-      </div>
-
       {/* Input */}
       <textarea
         value={text}
         onChange={e => setText(e.target.value)}
         onKeyDown={e => { if ((e.metaKey||e.ctrlKey) && e.key==='Enter') analyze(); }}
-        placeholder="Type @ to analyze clipboard content, or paste any text…"
-        rows={3}
+        placeholder="Paste or type text to scan for injections…"
+        rows={4}
         style={{
           width:'100%', background:'transparent', border:'none',
-          padding:'10px 14px', color:T.text, fontSize:13,
+          padding:'14px 14px 8px', color:T.text, fontSize:13,
           resize:'none', outline:'none', fontFamily:'inherit',
-          lineHeight:1.5,
+          lineHeight:1.6, display:'block',
+          wordBreak:'break-word', overflowWrap:'break-word',
         }}
       />
 
       {/* Status */}
       {statusLabel && (
-        <div style={{ padding:'4px 14px', fontSize:11, color:statusColor }}>{statusLabel}</div>
+        <div style={{ padding:'2px 14px 4px', fontSize:11, color:statusColor }}>{statusLabel}</div>
       )}
 
       {/* Bottom bar */}
-      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'8px 12px', borderTop:`1px solid ${T.border}` }}>
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'6px 10px 8px', borderTop:`1px solid ${T.border}` }}>
         <button
           onClick={async () => {
             try {
@@ -416,9 +411,13 @@ function AnalyzeInput({ onThreat }) {
               if (clipText) setText(clipText);
             } catch {}
           }}
-          style={{ background:'none', border:'none', cursor:'pointer', color:T.sub, fontSize:12, display:'flex', alignItems:'center', gap:4 }}
+          style={{
+            display:'flex', alignItems:'center', gap:5,
+            background:'none', border:`1px solid ${T.border}`, borderRadius:20,
+            cursor:'pointer', color:T.sub, fontSize:11, padding:'4px 10px',
+          }}
         >
-          <span>+</span>
+          <ClipboardIcon size={12}/> Paste clipboard
         </button>
         <button
           onClick={analyze}
@@ -426,15 +425,17 @@ function AnalyzeInput({ onThreat }) {
           onMouseEnter={() => setHov(true)}
           onMouseLeave={() => setHov(false)}
           style={{
-            width:36, height:36, borderRadius:'50%', border:'none',
+            width:34, height:34, borderRadius:'50%', border:'none',
             background: text.trim() ? (hov ? '#5a94e8' : T.blue) : T.surface2,
             color: text.trim() ? T.bg : T.dim,
             cursor: text.trim() ? 'pointer' : 'default',
             display:'flex', alignItems:'center', justifyContent:'center',
-            transition:'background .15s',
+            transition:'background .15s', flexShrink:0,
           }}
         >
-          <SendIcon size={16}/>
+          {status === 'analyzing'
+            ? <span style={{ fontSize:10, fontWeight:700 }}>…</span>
+            : <SendIcon size={15}/>}
         </button>
       </div>
     </div>
@@ -491,7 +492,8 @@ export default function SidePanel() {
 
   // ── Listen for new threats + session health updates ──────────────────────
   useEffect(() => {
-    const handler = (msg) => {
+    // Via runtime messages (works when sidepanel is already open)
+    const msgHandler = (msg) => {
       if (msg.type === 'THREAT_DETECTED' && msg.threat) {
         setThreats(p => [msg.threat, ...p].slice(0, 100));
         setActiveThreat(msg.threat);
@@ -504,8 +506,29 @@ export default function SidePanel() {
         setSessionHealth(msg.health ?? 'safe');
       }
     };
-    chrome.runtime.onMessage.addListener(handler);
-    return () => chrome.runtime.onMessage.removeListener(handler);
+    chrome.runtime.onMessage.addListener(msgHandler);
+
+    // Via storage.onChanged — fires even if panel was closed and just opened
+    // threat-pipeline.js writes `latestThreat` on every detection
+    const storageHandler = (changes) => {
+      if (changes.latestThreat?.newValue) {
+        const threat = changes.latestThreat.newValue;
+        setThreats(p => {
+          // Avoid duplicate if already in list
+          if (p.some(t => t.id === threat.id)) return p;
+          return [threat, ...p].slice(0, 100);
+        });
+        setActiveThreat(threat);
+        setView('home');
+        if (threat.source === 'SESSION_MONITOR') setSessionHealth('compromised');
+      }
+    };
+    chrome.storage.onChanged.addListener(storageHandler);
+
+    return () => {
+      chrome.runtime.onMessage.removeListener(msgHandler);
+      chrome.storage.onChanged.removeListener(storageHandler);
+    };
   }, []);
 
   // ── Save engine settings ─────────────────────────────────────────────────
@@ -651,17 +674,16 @@ export default function SidePanel() {
 
             {/* Stat strip */}
             {threats.length > 0 && (
-              <div style={{ display:'flex', gap:8, marginTop:14, marginBottom:4 }}>
-                {[
-                  { label:'Threats', value:threats.length, color:T.red },
-                  { label:'Highest', value:highestSev??'—', color:highestSev?fc(highestSev):T.sub },
-                  { label:'Session', value:sessionLabel, color:sessionColor },
-                ].map(({ label, value, color }) => (
-                  <div key={label} style={{ flex:1, background:T.surface, borderRadius:10, padding:'10px 12px', border:`1px solid ${T.border}` }}>
-                    <div style={{ fontSize:15, fontWeight:700, color }}>{value}</div>
-                    <div style={{ fontSize:10, color:T.sub, marginTop:3, letterSpacing:'0.05em' }}>{label.toUpperCase()}</div>
-                  </div>
-                ))}
+              <div style={{ display:'flex', alignItems:'center', gap:6, marginTop:12, marginBottom:4, padding:'10px 12px', background:T.surface, borderRadius:12, border:`1px solid ${T.border}` }}>
+                <span style={{ fontSize:12, color:T.sub }}>{threats.length} threat{threats.length>1?'s':''} detected</span>
+                {highestSev && (
+                  <>
+                    <span style={{ color:T.border }}>·</span>
+                    <span style={{ fontSize:12, fontWeight:600, color:fc(highestSev) }}>{highestSev}</span>
+                  </>
+                )}
+                <span style={{ color:T.border }}>·</span>
+                <span style={{ fontSize:12, fontWeight:600, color:sessionColor }}>{sessionLabel}</span>
               </div>
             )}
           </div>
