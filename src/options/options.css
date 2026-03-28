@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  min-width: 600px;
+  min-height: 100vh;
+  margin: 0;
+  background: #020617;
+  color: white;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+#root {
+  min-width: 600px;
+}
