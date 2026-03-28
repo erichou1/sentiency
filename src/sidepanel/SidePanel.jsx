@@ -63,54 +63,100 @@ const CSS = `
   .pulse-red { animation: pulseRed 1.5s ease infinite; }
 `;
 
-// ─── Icons ────────────────────────────────────────────────────────────────────
+// ─── Icons (Heroicons-style, 24px grid, 1.5 stroke) ──────────────────────────
 
-const Svg = ({ size = 20, vb = '0 0 24 24', children, style }) => (
-  <svg width={size} height={size} viewBox={vb} fill="none"
-    stroke="currentColor" strokeWidth="1.8"
+const I = ({ size = 20, children, style, color }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+    stroke={color || 'currentColor'} strokeWidth="1.75"
     strokeLinecap="round" strokeLinejoin="round" style={style}>
     {children}
   </svg>
 );
 
+// Shield with check (safe)
 const ShieldOk = ({ size = 20, color = T.green }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill={color} fillOpacity="0.15" stroke={color} strokeWidth="1.6"/>
-    <polyline points="9 12 11 14 15 10" stroke={color} strokeWidth="2" fill="none"/>
-  </svg>
+  <I size={size} color={color}>
+    <path d="M12 2L4 5v6c0 5.25 3.5 10.15 8 11.5C16.5 21.15 20 16.25 20 11V5L12 2z" fill={color} fillOpacity="0.12"/>
+    <path d="M12 2L4 5v6c0 5.25 3.5 10.15 8 11.5C16.5 21.15 20 16.25 20 11V5L12 2z"/>
+    <polyline points="9 12 11 14 15 10" strokeWidth="2"/>
+  </I>
 );
+
+// Shield with exclamation (threat)
 const ShieldWarn = ({ size = 20, color = T.red }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill={color} fillOpacity="0.15" stroke={color} strokeWidth="1.6"/>
-    <line x1="12" y1="9" x2="12" y2="13" stroke={color} strokeWidth="2"/>
-    <circle cx="12" cy="16" r="0.8" fill={color}/>
-  </svg>
+  <I size={size} color={color}>
+    <path d="M12 2L4 5v6c0 5.25 3.5 10.15 8 11.5C16.5 21.15 20 16.25 20 11V5L12 2z" fill={color} fillOpacity="0.12"/>
+    <path d="M12 2L4 5v6c0 5.25 3.5 10.15 8 11.5C16.5 21.15 20 16.25 20 11V5L12 2z"/>
+    <line x1="12" y1="8" x2="12" y2="13" strokeWidth="2"/>
+    <circle cx="12" cy="16.5" r="0.85" fill={color} stroke="none"/>
+  </I>
 );
+
+// Arrow up-right send
 const SendIcon = ({ size = 18 }) => (
-  <Svg size={size}><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></Svg>
+  <I size={size}>
+    <path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/>
+  </I>
 );
+
+// X close
 const XIcon = ({ size = 14 }) => (
-  <Svg size={size}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></Svg>
+  <I size={size}>
+    <line x1="18" y1="6" x2="6" y2="18"/>
+    <line x1="6" y1="6" x2="18" y2="18"/>
+  </I>
 );
+
+// Chevron down (animatable)
 const ChevDown = ({ size = 14, open = false }) => (
-  <Svg size={size} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .18s' }}>
+  <I size={size} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .18s' }}>
     <polyline points="6 9 12 15 18 9"/>
-  </Svg>
+  </I>
 );
+
+// Clipboard
 const ClipboardIcon = ({ size = 17 }) => (
-  <Svg size={size}><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></Svg>
+  <I size={size}>
+    <rect x="8" y="2" width="8" height="4" rx="1.5"/>
+    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+  </I>
 );
-const EyeIcon = ({ size = 17 }) => (
-  <Svg size={size}><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></Svg>
-);
-const KeyIcon = ({ size = 17 }) => (
-  <Svg size={size}><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></Svg>
-);
+
+// Magnifying glass with sparkle (scan)
 const ScanIcon = ({ size = 17 }) => (
-  <Svg size={size}><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></Svg>
+  <I size={size}>
+    <circle cx="11" cy="11" r="7"/>
+    <line x1="16.5" y1="16.5" x2="22" y2="22"/>
+    <line x1="11" y1="7" x2="11" y2="9" strokeWidth="2"/>
+    <line x1="11" y1="13" x2="11" y2="15" strokeWidth="2"/>
+    <line x1="7" y1="11" x2="9" y2="11" strokeWidth="2"/>
+    <line x1="13" y1="11" x2="15" y2="11" strokeWidth="2"/>
+  </I>
 );
+
+// Clock (history)
 const HistoryIcon = ({ size = 17 }) => (
-  <Svg size={size}><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></Svg>
+  <I size={size}>
+    <circle cx="12" cy="12" r="9"/>
+    <polyline points="12 7 12 12 15.5 14.5"/>
+  </I>
+);
+
+// Gear (settings)
+const GearIcon = ({ size = 17 }) => (
+  <I size={size}>
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </I>
+);
+
+// Key
+const KeyIcon = ({ size = 17 }) => (
+  <I size={size}>
+    <circle cx="8" cy="15" r="4"/>
+    <line x1="11.5" y1="11.5" x2="20" y2="3"/>
+    <line x1="17" y1="6" x2="19" y2="8"/>
+  </I>
 );
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -810,17 +856,39 @@ export default function SidePanel() {
       </div>
 
       {/* ══ BOTTOM NAV ══ */}
-      <div style={{ borderTop:`1px solid ${T.border}`, display:'flex', background:T.bg, paddingBottom:4, flexShrink:0, position:'relative' }}>
-        <Tab active={view==='home'}     onClick={()=>setView('home')}     icon={<ShieldOk size={18} color={view==='home'?T.blue:T.dim}/>}     label="Shield"/>
-        <div style={{ position:'relative', flex:1 }}>
-          <Tab active={view==='history'} onClick={()=>setView('history')} icon={<HistoryIcon size={18}/>} label="History"/>
-          {threats.length > 0 && (
-            <div style={{ position:'absolute', top:6, right:8, background:T.red, color:'#fff', borderRadius:10, fontSize:9, fontWeight:700, padding:'1px 5px', minWidth:16, textAlign:'center', lineHeight:'14px' }}>
-              {threats.length > 99 ? '99+' : threats.length}
-            </div>
-          )}
-        </div>
-        <Tab active={view==='settings'} onClick={()=>setView('settings')} icon={<KeyIcon size={18}/>} label="Settings"/>
+      <div style={{ borderTop:`1px solid ${T.border}`, display:'flex', background:T.bg, paddingBottom:4, paddingTop:2, flexShrink:0 }}>
+        {/* Shield */}
+        <Tab active={view==='home'} onClick={()=>setView('home')}
+          icon={<ShieldOk size={20} color={view==='home' ? T.blue : T.dim}/>}
+          label="Shield"/>
+        {/* History with badge */}
+        <button onClick={()=>setView('history')} style={{
+          display:'flex', flexDirection:'column', alignItems:'center', gap:3,
+          flex:1, padding:'8px 4px', background:'none', border:'none', cursor:'pointer',
+          color: view==='history' ? T.blue : T.dim,
+          fontSize:10, fontWeight: view==='history' ? 600 : 400,
+          position:'relative',
+        }}>
+          <span style={{ position:'relative', display:'inline-flex' }}>
+            <HistoryIcon size={20}/>
+            {threats.length > 0 && (
+              <span style={{
+                position:'absolute', top:-5, right:-8,
+                background:T.red, color:'#fff',
+                borderRadius:8, fontSize:9, fontWeight:700,
+                padding:'1px 4px', minWidth:14, textAlign:'center', lineHeight:'14px',
+                pointerEvents:'none',
+              }}>
+                {threats.length > 99 ? '99+' : threats.length}
+              </span>
+            )}
+          </span>
+          History
+        </button>
+        {/* Settings */}
+        <Tab active={view==='settings'} onClick={()=>setView('settings')}
+          icon={<GearIcon size={20}/>}
+          label="Settings"/>
       </div>
     </div>
   );

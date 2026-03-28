@@ -84,13 +84,13 @@ function buildPasteHandler(isLLMPlatform, inputSelector) {
 
     const target = event.target;
 
-    // If not an LLM platform and text is short — skip heavy analysis, just re-insert
-    if (!isLLMPlatform && text.length < 50) {
+    // Skip analysis only for very short pastes that can't possibly be injections
+    if (text.length < 12) {
       reInsertText(target, text);
       return;
     }
 
-    // Run threat analysis
+    // Run threat analysis on all sites
     const threat = await analyzeText(text, ENGINE.CLIPBOARD);
 
     if (!threat) {
